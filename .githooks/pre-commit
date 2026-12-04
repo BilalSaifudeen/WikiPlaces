@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Formats staged Swift files before each commit and re-stages them.
+# Install once per clone with: scripts/install-hooks.sh
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+files=()
+while IFS= read -r -d '' file; do
+    files+=("$file")
+done < <(git diff --cached --name-only --diff-filter=ACMR -z -- '*.swift')
+
+((${#files[@]} == 0)) && exit 0
+
+scripts/format.sh "${files[@]}"
+git add -- "${files[@]}"

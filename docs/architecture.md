@@ -46,10 +46,10 @@ View → ViewModel → Service → APIClient → URLSession
 
 ## Navigation
 
-- `@Observable AppRouter` holds a `[Route]` path for `NavigationStack(path:)` and the currently
-  presented sheet.
-- `Route` is an enum. Views ask the router to navigate; they don't create destination views
-  themselves.
+- `@Observable AppRouter` builds the screens' view models and holds the currently presented sheet.
+- Nothing is pushed yet, so there is no `[Route]` path. Add one (with a `Route` enum for
+  `NavigationStack(path:)`) when the first pushed screen arrives.
+- Views ask the router to navigate; they don't create destination views themselves.
 - The custom place screen is a sheet opened from a "+" button on the list.
 
 ## View state

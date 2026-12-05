@@ -11,7 +11,10 @@ struct PlaceSearchView: View {
 
     var body: some View {
         NavigationStack {
-            content
+            // The ZStack gives the changing content a stable parent. Without it, leaving the empty state (a
+            // `ContentUnavailableView`) on the first typed character rebuilt the safe-area insets, and the search field
+            // lost keyboard focus, dropping the next keystrokes.
+            ZStack { content }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Color(.systemGroupedBackground))
                 .safeAreaInset(edge: .top, spacing: 0) { searchField }

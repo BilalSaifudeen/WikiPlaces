@@ -8,6 +8,9 @@ final class AppRouter {
     let locationsViewModel: LocationsViewModel
 
     init(dependencies: AppDependencies) {
-        locationsViewModel = LocationsViewModel(service: dependencies.locationsService)
+        locationsViewModel = LocationsViewModel(
+            service: dependencies.locationsService,
+            wikipediaService: dependencies.wikipediaService
+        )
     }
 }

@@ -4,7 +4,10 @@ import Testing
 
 struct AppDependenciesTests {
     /// Creating the live dependencies makes no request; only calling the service would.
-    @Test func liveUsesTheLiveLocationsService() {
-        #expect(AppDependencies.live().locationsService is LiveLocationsService)
+    @Test func liveUsesTheLiveServices() {
+        let dependencies = AppDependencies.live()
+
+        #expect(dependencies.locationsService is LiveLocationsService)
+        #expect(dependencies.wikipediaService is LiveWikipediaService)
     }
 }

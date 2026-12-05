@@ -11,12 +11,16 @@ final class LocationsViewModel {
     private(set) var state: LocationsViewState
     /// Set when a refresh fails while locations are shown; the view shows it as an alert and keeps the list.
     var refreshFailureMessage: String?
+    /// Set when Wikipedia couldn't be opened; the view shows it as an alert.
+    var isWikipediaUnavailable = false
 
     private let service: any LocationsService
+    private let wikipediaService: any WikipediaService
 
     /// `state` lets previews and snapshot tests start in a given state.
-    init(service: any LocationsService, state: LocationsViewState = .idle) {
+    init(service: any LocationsService, wikipediaService: any WikipediaService, state: LocationsViewState = .idle) {
         self.service = service
+        self.wikipediaService = wikipediaService
         self.state = state
     }
 
@@ -53,6 +57,13 @@ final class LocationsViewModel {
         } catch {
             refreshFailureMessage = Self.message(for: error)
         }
+    }
+
+    /// Opens `location` in Wikipedia's Places tab, or reports that Wikipedia isn't available.
+    func open(_ location: Location) async {
+        // Both run on the main actor, so this `await` only waits for iOS to answer; it doesn't switch threads.
+        let opened = await wikipediaService.openPlaces(at: location.coordinate)
+        isWikipediaUnavailable = !opened
     }
 
     private static func state(for locations: [Location]) -> LocationsViewState {

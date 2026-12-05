@@ -4,9 +4,13 @@ import Foundation
 /// Tests don't use `live()`; they pass mocks to `init`.
 struct AppDependencies {
     let locationsService: any LocationsService
+    let wikipediaService: any WikipediaService
 
     static func live() -> AppDependencies {
         let client = URLSessionAPIClient(baseURL: URL(string: "https://raw.githubusercontent.com")!)
-        return AppDependencies(locationsService: LiveLocationsService(client: client))
+        return AppDependencies(
+            locationsService: LiveLocationsService(client: client),
+            wikipediaService: LiveWikipediaService(opener: ApplicationURLOpener())
+        )
     }
 }

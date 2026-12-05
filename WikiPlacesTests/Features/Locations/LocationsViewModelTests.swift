@@ -11,7 +11,8 @@ struct LocationsViewModelTests {
     // MARK: Loading
 
     @Test func showsTheLoadedLocations() async {
-        let viewModel = LocationsViewModel(service: LocationsServiceMock(.success(LocationFixtures.all)))
+        let viewModel = LocationsViewModel(
+            service: LocationsServiceMock(.success(LocationFixtures.all)), wikipediaService: WikipediaServiceMock())
 
         await viewModel.load()
 
@@ -19,7 +20,8 @@ struct LocationsViewModelTests {
     }
 
     @Test func showsEmptyWhenThereAreNoLocations() async {
-        let viewModel = LocationsViewModel(service: LocationsServiceMock(.success([])))
+        let viewModel = LocationsViewModel(
+            service: LocationsServiceMock(.success([])), wikipediaService: WikipediaServiceMock())
 
         await viewModel.load()
 
@@ -28,7 +30,7 @@ struct LocationsViewModelTests {
 
     @Test func showsLoadingWhileWaiting() async {
         let service = LocationsServiceMock(.pending)
-        let viewModel = LocationsViewModel(service: service)
+        let viewModel = LocationsViewModel(service: service, wikipediaService: WikipediaServiceMock())
 
         // The task inherits the main actor. It runs until `load()` suspends in the service; `waitForCall()` waits
         // for exactly that point, so checking `state` afterwards isn't a race.
@@ -52,7 +54,8 @@ struct LocationsViewModelTests {
         (APIError.decoding("broken"), "Something went wrong while loading places. Try again later."),
     ])
     func showsAMessageForEachError(error: APIError, message: String) async {
-        let viewModel = LocationsViewModel(service: LocationsServiceMock(.failure(error)))
+        let viewModel = LocationsViewModel(
+            service: LocationsServiceMock(.failure(error)), wikipediaService: WikipediaServiceMock())
 
         await viewModel.load()
 
@@ -61,7 +64,7 @@ struct LocationsViewModelTests {
 
     @Test func cancellingTheLoadLeavesTheScreenAsItWas() async {
         let service = LocationsServiceMock(.pending)
-        let viewModel = LocationsViewModel(service: service)
+        let viewModel = LocationsViewModel(service: service, wikipediaService: WikipediaServiceMock())
 
         let task = Task { await viewModel.load() }
         await service.waitForCall()
@@ -74,7 +77,8 @@ struct LocationsViewModelTests {
 
     @Test func tryAgainAfterAFailureLoadsAgain() async {
         let viewModel = LocationsViewModel(
-            service: LocationsServiceMock(.failure(.badStatus(500)), .success(LocationFixtures.all)))
+            service: LocationsServiceMock(.failure(.badStatus(500)), .success(LocationFixtures.all)),
+            wikipediaService: WikipediaServiceMock())
 
         await viewModel.load()
         await viewModel.load()
@@ -85,7 +89,8 @@ struct LocationsViewModelTests {
     @Test func loadsOnlyTheFirstTimeTheScreenAppears() async {
         // A second load would fail, so a `loaded` state proves it didn't happen.
         let viewModel = LocationsViewModel(
-            service: LocationsServiceMock(.success(LocationFixtures.all), .failure(.badStatus(500))))
+            service: LocationsServiceMock(.success(LocationFixtures.all), .failure(.badStatus(500))),
+            wikipediaService: WikipediaServiceMock())
 
         await viewModel.loadIfNeeded()
         await viewModel.loadIfNeeded()
@@ -97,7 +102,8 @@ struct LocationsViewModelTests {
 
     @Test func refreshReplacesTheList() async {
         let viewModel = LocationsViewModel(
-            service: LocationsServiceMock(.success(LocationFixtures.all)), state: .loaded([amsterdam]))
+            service: LocationsServiceMock(.success(LocationFixtures.all)), wikipediaService: WikipediaServiceMock(),
+            state: .loaded([amsterdam]))
 
         await viewModel.refresh()
 
@@ -107,7 +113,8 @@ struct LocationsViewModelTests {
 
     @Test func refreshKeepsTheListOnScreenWhileWaiting() async {
         let service = LocationsServiceMock(.pending)
-        let viewModel = LocationsViewModel(service: service, state: .loaded([amsterdam]))
+        let viewModel = LocationsViewModel(
+            service: service, wikipediaService: WikipediaServiceMock(), state: .loaded([amsterdam]))
 
         let task = Task { await viewModel.refresh() }
         await service.waitForCall()
@@ -121,6 +128,7 @@ struct LocationsViewModelTests {
     @Test func failedRefreshKeepsTheListAndReportsTheError() async {
         let viewModel = LocationsViewModel(
             service: LocationsServiceMock(.failure(.transport(URLError(.notConnectedToInternet)))),
+            wikipediaService: WikipediaServiceMock(),
             state: .loaded([amsterdam]))
 
         await viewModel.refresh()
@@ -131,7 +139,8 @@ struct LocationsViewModelTests {
 
     @Test func cancelledRefreshChangesNothing() async {
         let service = LocationsServiceMock(.pending)
-        let viewModel = LocationsViewModel(service: service, state: .loaded([amsterdam]))
+        let viewModel = LocationsViewModel(
+            service: service, wikipediaService: WikipediaServiceMock(), state: .loaded([amsterdam]))
 
         let task = Task { await viewModel.refresh() }
         await service.waitForCall()
@@ -140,5 +149,29 @@ struct LocationsViewModelTests {
 
         #expect(viewModel.state == .loaded([amsterdam]))
         #expect(viewModel.refreshFailureMessage == nil)
+    }
+
+    // MARK: Opening in Wikipedia
+
+    @Test func opensTheLocationInWikipedia() async {
+        let wikipedia = WikipediaServiceMock(opens: true)
+        let viewModel = LocationsViewModel(
+            service: LocationsServiceMock(.pending), wikipediaService: wikipedia, state: .loaded([amsterdam]))
+
+        await viewModel.open(amsterdam)
+
+        #expect(wikipedia.openedCoordinates == [amsterdam.coordinate])
+        #expect(!viewModel.isWikipediaUnavailable)
+    }
+
+    @Test func reportsWhenWikipediaIsUnavailable() async {
+        let viewModel = LocationsViewModel(
+            service: LocationsServiceMock(.pending), wikipediaService: WikipediaServiceMock(opens: false),
+            state: .loaded([amsterdam]))
+
+        await viewModel.open(amsterdam)
+
+        #expect(viewModel.isWikipediaUnavailable)
+        #expect(viewModel.state == .loaded([amsterdam]))
     }
 }

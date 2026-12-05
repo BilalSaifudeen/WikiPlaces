@@ -36,6 +36,11 @@ struct LocationsView: View {
         switch viewModel.state {
         case .idle, .loading:
             ProgressView("Loading places…")
+                // One element with our own label. Without this, iOS adds its own description of the spinner
+                // ("In progress"), which differs between machines and would make the voiceover snapshot unstable.
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Loading places")
+                .accessibilityAddTraits(.updatesFrequently)
         case .loaded(let locations):
             List(locations) { location in
                 LocationRow(location: location)

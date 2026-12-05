@@ -21,7 +21,9 @@ Everything is on the main actor unless it opts out:
 - Domain models and DTOs are `Sendable` structs, marked `nonisolated`.
 - Service protocols are `Sendable`. Implementations are stateless `nonisolated` structs; use an
   `actor` only when a service needs mutable state (e.g. a cache).
-- Use `@concurrent` for async work that must run off the caller's actor (e.g. decoding).
+- A `nonisolated` async function runs on its caller's actor (`nonisolated(nonsending)`, the
+  approachable concurrency default), so non-`Sendable` values such as `CLPlacemark` never cross
+  actors. Use `@concurrent` for async work that must run off the caller's actor (e.g. decoding).
 - Start screen work with SwiftUI's `.task { }`, so it is cancelled when the view disappears.
 - Treat `CancellationError` as "stop quietly", never as a failure state.
 - Wrap callback/delegate APIs (e.g. `MKLocalSearchCompleter`) in `AsyncStream`, and clean up in

@@ -10,13 +10,25 @@ enum SnapshotDevice {
     static let size = CGSize(width: 402, height: 874)
 }
 
+/// How closely a snapshot must match its reference.
+///
+/// CI renders on a virtual machine, local runs on Apple Silicon. Large text comes out with slightly different
+/// anti-aliased glyph edges (about 0.14% of pixels), so exact matching can't pass on both. Measured on the first CI
+/// run; see docs/testing.md.
+enum SnapshotPrecision {
+    /// Share of pixels that must match: up to 0.2% may differ.
+    static let pixels: Float = 0.998
+    /// How close a pixel must be to count as matching: 0.98 is a colour difference the eye can't see (ΔE ≤ 2).
+    static let perceptual: Float = 0.98
+}
+
 /// Records or verifies the standard snapshot set for a screen (see docs/testing.md):
 ///
 /// 1. `default`: light and dark mode side by side, default Dynamic Type size
 /// 2. `accessibility3`: light and dark mode side by side, `accessibility3` Dynamic Type size
 /// 3. `voiceover`: AccessibilitySnapshot overlay of every VoiceOver element, its description and reading order
 ///
-/// Snapshots are compared exactly, with no tolerance. Reference images live outside the test target, in
+/// Snapshots are compared with `SnapshotPrecision`. Reference images live outside the test target, in
 /// `Snapshots/`, mirroring the test's folder (see `snapshotDirectory(for:)`).
 func assertScreenSnapshots(
     of view: some View,
@@ -37,7 +49,12 @@ func assertScreenSnapshots(
     ] {
         let failure = verifySnapshot(
             of: LightAndDarkViewController(rootView: view),
-            as: .image(size: sideBySideSize, traits: UITraitCollection(preferredContentSizeCategory: category)),
+            as: .image(
+                precision: SnapshotPrecision.pixels,
+                perceptualPrecision: SnapshotPrecision.perceptual,
+                size: sideBySideSize,
+                traits: UITraitCollection(preferredContentSizeCategory: category)
+            ),
             named: name,
             snapshotDirectory: directory,
             fileID: fileID,
@@ -52,7 +69,11 @@ func assertScreenSnapshots(
     let failure = verifySnapshot(
         of: view,
         // Tests run inside WikiPlaces.app, so the accessibility parser uses the real host app.
-        as: .accessibilityImage(size: size),
+        as: .accessibilityImage(
+            size: size,
+            precision: SnapshotPrecision.pixels,
+            perceptualPrecision: SnapshotPrecision.perceptual
+        ),
         named: "voiceover",
         snapshotDirectory: directory,
         fileID: fileID,

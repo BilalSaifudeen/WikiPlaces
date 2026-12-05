@@ -25,7 +25,7 @@ View → ViewModel → Service → APIClient → URLSession
 |---|---|---|
 | `App/` | `WikiPlacesApp`, `AppView`, `AppRouter`, `AppDependencies` | everything |
 | `Features/Locations/` | Locations list view + view model | `Services`, `Models`, `DesignSystem` |
-| `Features/CustomPlace/` | Place search view + view model | `Services`, `Models`, `DesignSystem` |
+| `Features/PlaceSearch/` | Place search sheet + view model | `Services`, `Models`, `DesignSystem` |
 | `DesignSystem/` | Shared SwiftUI components and styles | `Models` |
 | `Services/` | Service protocols + live implementations, DTOs | `Networking`, `Models` |
 | `Networking/` | `Request`, `APIClient`, `URLSessionAPIClient`, `APIError` | – |
@@ -50,7 +50,9 @@ View → ViewModel → Service → APIClient → URLSession
 - Nothing is pushed yet, so there is no `[Route]` path. Add one (with a `Route` enum for
   `NavigationStack(path:)`) when the first pushed screen arrives.
 - Views ask the router to navigate; they don't create destination views themselves.
-- The custom place screen is a sheet opened from a "+" button on the list.
+- `AppRouter.sheet` is an enum (`.placeSearch`) bound to `.sheet(item:)` in `AppView`. The search
+  sheet opens from the "Search for a place" button pinned below the list, and closes itself
+  through an `onClose` closure the router passes to its view model.
 
 ## View state
 
@@ -81,10 +83,18 @@ always visible to the user, with a retry where it makes sense.
   Info.plist). `UIApplication.open` reports whether it opened an app; when it didn't (e.g.
   Wikipedia isn't installed), the view model sets a flag and the view shows an alert.
 
-## Custom place search
+## Place search
 
-- `PlaceSearchService` protocol, live implementation with MapKit:
+- `PlaceSearchService` protocol, live implementation with MapKit (`MapKitPlaceSearchService`):
   - `MKLocalSearchCompleter` for suggestions while typing, wrapped in an `AsyncStream`
-  - `MKLocalSearch` to resolve the chosen suggestion to coordinates
+  - `MKLocalSearch` to look up the chosen suggestion's coordinates, only when "Open in Wikipedia"
+    is tapped
 - MapKit types are mapped to our own `PlaceSuggestion` model, so view models and tests never
   touch MapKit.
+- Two seams let tests run the wrapper's own logic offline:
+  - the coordinate lookup is an `init` closure (the live one calls `MKLocalSearch`);
+  - completer results arrive as `PlaceCompletion`, a protocol `MKLocalSearchCompletion` adopts,
+    so tests pass fakes to `deliver(_:)`.
+- Flow: select a suggestion, tap "Open in Wikipedia"; the sheet looks up the coordinates, opens
+  Wikipedia and closes on success. Errors (not found, offline, Wikipedia missing) show an alert in
+  the sheet and keep the selection. Editing the query clears the selection.

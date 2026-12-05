@@ -14,6 +14,7 @@ Everything is on the main actor unless it opts out:
 | `Models/` | `nonisolated` `Sendable` value types | Plain data, safe anywhere |
 | `Networking/`, `Services/` | `nonisolated` types, `@concurrent` for heavy async work | Network and decoding work stays off the main thread |
 | `Services/Wikipedia/` | `MainActor` (default) | It calls `UIApplication`, which is main-actor only |
+| `Services/PlaceSearch/` | `MainActor` (default) | `MKLocalSearchCompleter` is driven from the UI and calls its delegate on the main thread |
 
 ## Rules
 

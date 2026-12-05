@@ -38,6 +38,9 @@ There are no UI or end-to-end tests.
 - If a snapshot differs only on CI, compare the `failed-snapshots` artifact with the reference
   before considering any tolerance: so far every difference had a cause in the environment.
 - One pinned simulator device and iOS version, shared by local runs and CI: `scripts/config.sh`.
+- Screens are rendered at the iPhone 17 size (`SnapshotDevice.size`). Layouts that change on wide screens
+  also get one snapshot at the iPad Pro 13-inch landscape size (`SnapshotDevice.iPadLandscape`), still rendered
+  on the pinned simulator: enough for layouts that depend only on width, such as `ReadableWidth`.
 - Reference images are committed in `Snapshots/`, which mirrors the test folders:
   `WikiPlacesTests/App/AppViewTests.swift` → `Snapshots/App/AppViewTests/snapshots.default.png`.
   They can't live inside `WikiPlacesTests/`: that folder is synchronized with the test target, so

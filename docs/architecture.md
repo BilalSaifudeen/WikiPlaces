@@ -35,6 +35,12 @@ View → ViewModel → Service → APIClient → URLSession
 - Folders are created when their first file arrives (git doesn't track empty folders).
 - The compiler doesn't enforce these boundaries; reviews do.
 
+## Wide screens
+
+On iPad the list and the search button stay at most `ReadableWidth.maximum` (700 points) wide, centred, like
+UIKit's readable content guide. Every iPhone is narrower, so its layout doesn't change. The search sheet is a form
+sheet on iPad and needs nothing extra.
+
 ## Dependency injection
 
 - Constructor injection: every view model and service takes its dependencies as protocols in

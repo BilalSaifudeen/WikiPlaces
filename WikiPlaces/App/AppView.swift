@@ -1,13 +1,12 @@
 import SwiftUI
 
-/// Root view of the app.
-/// Phase 3 replaces the placeholder content with the router and the locations list.
+/// Root view of the app: the locations list in a navigation stack.
 struct AppView: View {
-    var body: some View {
-        Text("WikiPlaces")
-    }
-}
+    let router: AppRouter
 
-#Preview {
-    AppView()
+    var body: some View {
+        NavigationStack {
+            LocationsView(viewModel: router.locationsViewModel)
+        }
+    }
 }

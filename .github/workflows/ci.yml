@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# A new push to the same branch cancels the previous, now outdated, run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build and test
+    # Pinned: Xcode 27.1 is only installed on the xcode-27 image. The simulator is pinned in scripts/config.sh.
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Show Xcode and simulator
+        run: |
+          xcodebuild -version
+          # Runtime builds matter: snapshots compare exactly, so the iOS build must match local runs.
+          xcrun simctl list runtimes
+          xcrun simctl list devices available | grep -E '^-- iOS 27.0|iPhone 17 \(' || true
+
+      - name: Check formatting
+        run: scripts/format.sh --check
+
+      - name: Cache Swift packages
+        uses: actions/cache@v6
+        with:
+          path: build/SourcePackages
+          key: spm-${{ runner.os }}-${{ hashFiles('WikiPlaces.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: spm-${{ runner.os }}-
+
+      - name: Build app
+        run: scripts/build.sh
+
+      - name: Run tests
+        env:
+          # Fail on missing reference images instead of silently recording them.
+          TEST_RUNNER_SNAPSHOT_TESTING_RECORD: never
+          # Where swift-snapshot-testing writes failed snapshots, uploaded below.
+          TEST_RUNNER_SNAPSHOT_ARTIFACTS: ${{ runner.temp }}/snapshot-artifacts
+        run: scripts/test.sh
+
+      - name: Check coverage (90% minimum)
+        run: scripts/coverage.sh
+
+      - name: Upload failed snapshots
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: failed-snapshots
+          path: ${{ runner.temp }}/snapshot-artifacts
+          if-no-files-found: ignore
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: TestResults.xcresult
+          path: build/TestResults.xcresult
+          if-no-files-found: ignore

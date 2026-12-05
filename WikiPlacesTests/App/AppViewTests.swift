@@ -9,6 +9,7 @@ struct AppViewTests {
         let router = AppRouter(
             dependencies: AppDependencies(
                 locationsService: LocationsServiceMock(.pending), wikipediaService: WikipediaServiceMock(),
+                placeAreaService: PlaceAreaServiceMock(),
                 makePlaceSearchService: { PlaceSearchServiceMock() }))
 
         assertScreenSnapshots(of: AppView(router: router))

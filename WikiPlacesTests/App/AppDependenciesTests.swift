@@ -9,5 +9,6 @@ struct AppDependenciesTests {
 
         #expect(dependencies.locationsService is LiveLocationsService)
         #expect(dependencies.wikipediaService is LiveWikipediaService)
+        #expect(dependencies.placeAreaService is GeocoderPlaceAreaService)
     }
 }

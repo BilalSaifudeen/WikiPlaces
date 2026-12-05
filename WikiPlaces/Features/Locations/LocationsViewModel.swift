@@ -13,15 +13,28 @@ final class LocationsViewModel {
     var refreshFailureMessage: String?
     /// Set when Wikipedia couldn't be opened; the view shows it as an alert.
     var isWikipediaUnavailable = false
+    /// The area under each row, by location. A location without an entry is still being looked up (or not yet).
+    private(set) var areas: [Location.ID: AreaLookup]
 
     private let service: any LocationsService
     private let wikipediaService: any WikipediaService
+    private let areaService: any PlaceAreaService
+    /// Lookups that are running, so a row that appears again doesn't start a second one.
+    private var areaLookupsInFlight: Set<Location.ID> = []
 
-    /// `state` lets previews and snapshot tests start in a given state.
-    init(service: any LocationsService, wikipediaService: any WikipediaService, state: LocationsViewState = .idle) {
+    /// `state` and `areas` let previews and snapshot tests start in a given state.
+    init(
+        service: any LocationsService,
+        wikipediaService: any WikipediaService,
+        areaService: any PlaceAreaService,
+        state: LocationsViewState = .idle,
+        areas: [Location.ID: AreaLookup] = [:]
+    ) {
         self.service = service
         self.wikipediaService = wikipediaService
+        self.areaService = areaService
         self.state = state
+        self.areas = areas
     }
 
     /// Loads when nothing has been loaded yet. Called from the view's `.task`, which runs again every time the view
@@ -54,6 +67,8 @@ final class LocationsViewModel {
     func refresh() async {
         do {
             state = Self.state(for: try await service.locations())
+            // Keep the areas that were found; the others are looked up again when their rows appear.
+            areas = areas.filter { $0.value != .unavailable }
         } catch {
             refreshFailureMessage = Self.message(for: error)
         }
@@ -64,6 +79,20 @@ final class LocationsViewModel {
         // Both run on the main actor, so this `await` only waits for iOS to answer; it doesn't switch threads.
         let opened = await wikipediaService.openPlaces(at: location.coordinate)
         isWikipediaUnavailable = !opened
+    }
+
+    /// Looks up the area under `location`'s row, once. Called from the row's `.task`: it runs when the row appears and
+    /// is cancelled when the row scrolls away, so only visible rows ask, a few at a time (Apple limits how fast an app
+    /// may geocode).
+    func loadArea(for location: Location) async {
+        guard areas[location.id] == nil, !areaLookupsInFlight.contains(location.id) else { return }
+        areaLookupsInFlight.insert(location.id)
+        defer { areaLookupsInFlight.remove(location.id) }
+
+        let area = await areaService.area(at: location.coordinate)
+        // Cancelled: the row went away. Leave no entry, so the lookup runs again when it comes back.
+        guard !Task.isCancelled else { return }
+        areas[location.id] = area.map(AreaLookup.found) ?? .unavailable
     }
 
     private static func state(for locations: [Location]) -> LocationsViewState {
@@ -86,4 +115,11 @@ final class LocationsViewModel {
             return String(localized: "Something went wrong while loading places. Try again later.")
         }
     }
+}
+
+/// The result of looking up the area under a row.
+enum AreaLookup: Equatable {
+    case found(PlaceArea)
+    /// Nothing found or the lookup failed; the row shows the coordinate instead.
+    case unavailable
 }

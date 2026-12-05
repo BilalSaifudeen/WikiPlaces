@@ -26,7 +26,8 @@ final class AppRouter {
         self.dependencies = dependencies
         locationsViewModel = LocationsViewModel(
             service: dependencies.locationsService,
-            wikipediaService: dependencies.wikipediaService
+            wikipediaService: dependencies.wikipediaService,
+            areaService: dependencies.placeAreaService
         )
     }
 

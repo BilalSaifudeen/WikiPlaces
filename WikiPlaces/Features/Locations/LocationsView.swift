@@ -47,15 +47,21 @@ struct LocationsView: View {
                 .accessibilityLabel("Loading places")
                 .accessibilityAddTraits(.updatesFrequently)
         case .loaded(let locations):
-            List(locations) { location in
-                // A button row: VoiceOver reads it as one button, and the hint says what happens.
-                Button {
-                    // A button action is synchronous, so it starts a task for the async open.
-                    Task { await viewModel.open(location) }
-                } label: {
-                    LocationRow(location: location)
+            List {
+                Section {
+                    ForEach(locations) { location in
+                        // A button row: VoiceOver reads it as one button, and the hint says what happens.
+                        Button {
+                            // A button action is synchronous, so it starts a task for the async open.
+                            Task { await viewModel.open(location) }
+                        } label: {
+                            LocationRow(location: location)
+                        }
+                        .accessibilityHint("Opens the place in Wikipedia.")
+                    }
+                } footer: {
+                    Text("Tapping a place opens it in the Wikipedia app’s Places tab. Pull down to refresh.")
                 }
-                .accessibilityHint("Opens the place in Wikipedia.")
             }
             // `.refreshable` runs the closure in a task SwiftUI owns and keeps the spinner until it returns.
             .refreshable { await viewModel.refresh() }

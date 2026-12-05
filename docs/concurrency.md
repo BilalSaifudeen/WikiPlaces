@@ -13,6 +13,7 @@ Everything is on the main actor unless it opts out:
 | `App/`, `Features/`, `DesignSystem/` | `MainActor` (default) | UI and view models belong on the main thread |
 | `Models/` | `nonisolated` `Sendable` value types | Plain data, safe anywhere |
 | `Networking/`, `Services/` | `nonisolated` types, `@concurrent` for heavy async work | Network and decoding work stays off the main thread |
+| `Services/Wikipedia/` | `MainActor` (default) | It calls `UIApplication`, which is main-actor only |
 
 ## Rules
 

@@ -26,14 +26,17 @@ There are no UI or end-to-end tests.
   2. `accessibility3`: `accessibility3` Dynamic Type size
   3. `voiceover`: the accessibility snapshot (see below)
 - `default` and `accessibility3` show **light and dark mode side by side** in one image.
-- Small tolerance, set once in `SnapshotPrecision`: `precision` 0.998 (up to 0.2% of pixels may
-  differ) and `perceptualPrecision` 0.98 (a pixel matches when the difference is invisible, ΔE ≤ 2).
-  - Why: CI renders on a virtual machine, local runs on Apple Silicon. Same Xcode, runtime and
-    device, but large text gets slightly different anti-aliased glyph edges: about 0.14% of
-    pixels at `accessibility3` and in `voiceover`. `default` matches exactly.
-  - What still fails: missing, moved or resized elements, colour and layout changes, clipped text.
-  - What can pass: a change of a few pixels, such as a one-letter typo. Text is checked by unit
-    tests and the `voiceover` labels, not by pixels alone.
+- Exact match (`SnapshotPrecision` is 1). Local runs and CI produce identical images when every input
+  is the same:
+  - the simulator device and iOS version in `scripts/config.sh`;
+  - the language and region, pinned to English (US) in the scheme's test action. The simulator's
+    own settings leak into rendering otherwise: preferred languages such as Hindi make text lines,
+    and so list rows, taller;
+  - VoiceOver descriptions set by our code. System controls can add their own descriptions that
+    differ between machines (a `ProgressView` adds "In progress"), so screens give such views an
+    explicit label.
+- If a snapshot differs only on CI, compare the `failed-snapshots` artifact with the reference
+  before considering any tolerance: so far every difference had a cause in the environment.
 - One pinned simulator device and iOS version, shared by local runs and CI: `scripts/config.sh`.
 - Reference images are committed in `Snapshots/`, which mirrors the test folders:
   `WikiPlacesTests/App/AppViewTests.swift` → `Snapshots/App/AppViewTests/snapshots.default.png`.

@@ -10,16 +10,15 @@ enum SnapshotDevice {
     static let size = CGSize(width: 402, height: 874)
 }
 
-/// How closely a snapshot must match its reference.
+/// How closely a snapshot must match its reference: exactly.
 ///
-/// CI renders on a virtual machine, local runs on Apple Silicon. Large text comes out with slightly different
-/// anti-aliased glyph edges (about 0.14% of pixels), so exact matching can't pass on both. Measured on the first CI
-/// run; see docs/testing.md.
+/// Local runs and CI render identically as long as the inputs are the same: the simulator in `scripts/config.sh`,
+/// and the language and region pinned in the scheme's test action (English, US). See docs/testing.md.
 enum SnapshotPrecision {
-    /// Share of pixels that must match: up to 0.2% may differ.
-    static let pixels: Float = 0.998
-    /// How close a pixel must be to count as matching: 0.98 is a colour difference the eye can't see (ΔE ≤ 2).
-    static let perceptual: Float = 0.98
+    /// Share of pixels that must match.
+    static let pixels: Float = 1
+    /// How close a pixel must be to count as matching.
+    static let perceptual: Float = 1
 }
 
 /// Records or verifies the standard snapshot set for a screen (see docs/testing.md):

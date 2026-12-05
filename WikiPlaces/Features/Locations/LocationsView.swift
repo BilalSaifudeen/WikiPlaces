@@ -1,0 +1,96 @@
+import SwiftUI
+
+/// The root screen: the list of locations from the assignment JSON.
+struct LocationsView: View {
+    @Bindable var viewModel: LocationsViewModel
+
+    var body: some View {
+        content
+            .navigationTitle("Places")
+            // `.task` starts when the view appears and is cancelled when it disappears, so a load never outlives
+            // the screen. The view model treats that cancellation as "stop quietly".
+            .task { await viewModel.loadIfNeeded() }
+            .alert(
+                "Couldn’t refresh places",
+                isPresented: Binding(
+                    get: { viewModel.refreshFailureMessage != nil },
+                    set: { if !$0 { viewModel.refreshFailureMessage = nil } }
+                ),
+                presenting: viewModel.refreshFailureMessage
+            ) { _ in
+                Button("OK") {}
+            } message: { message in
+                Text(message)
+            }
+    }
+
+    private var content: some View {
+        stateContent
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // The same grouped background as the list, so switching states doesn't flash between colours.
+            .background(Color(.systemGroupedBackground))
+    }
+
+    @ViewBuilder
+    private var stateContent: some View {
+        switch viewModel.state {
+        case .idle, .loading:
+            ProgressView("Loading places…")
+        case .loaded(let locations):
+            List(locations) { location in
+                LocationRow(location: location)
+            }
+            // `.refreshable` runs the closure in a task SwiftUI owns and keeps the spinner until it returns.
+            .refreshable { await viewModel.refresh() }
+        case .empty:
+            ContentUnavailableView(
+                "No places yet",
+                systemImage: "mappin.slash",
+                description: Text("When the server returns places, they appear here.")
+            )
+        case .failed(let message):
+            ContentUnavailableView {
+                Label("Couldn’t load places", systemImage: "wifi.slash")
+            } description: {
+                Text(message)
+            } actions: {
+                // A button action is synchronous, so it starts a task. It isn't tied to the view's lifetime,
+                // which is fine for one short request.
+                Button("Try again") {
+                    Task { await viewModel.load() }
+                }
+                .buttonStyle(.borderedProminent)
+            }
+        }
+    }
+}
+
+#Preview("Loaded") {
+    NavigationStack {
+        LocationsView(
+            viewModel: LocationsViewModel(
+                service: PreviewLocationsService(),
+                state: .loaded([
+                    Location(name: "Amsterdam", coordinate: Coordinate(latitude: 52.3547, longitude: 4.8340)!),
+                    Location(name: nil, coordinate: Coordinate(latitude: 40.4380, longitude: -3.7495)!),
+                ])
+            )
+        )
+    }
+}
+
+#Preview("Failed") {
+    NavigationStack {
+        LocationsView(
+            viewModel: LocationsViewModel(
+                service: PreviewLocationsService(),
+                state: .failed(message: "You’re offline. Check your internet connection and try again.")
+            )
+        )
+    }
+}
+
+/// Previews never touch the network.
+private nonisolated struct PreviewLocationsService: LocationsService {
+    func locations() async throws(APIError) -> [Location] { [] }
+}

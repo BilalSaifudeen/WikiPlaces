@@ -27,7 +27,7 @@ row() {
     esac
 }
 
-rows=$(git diff --name-status --find-renames "$base_sha" "$head_sha" -- '*/__Snapshots__/*.png' |
+rows=$(git diff --name-status --find-renames "$base_sha" "$head_sha" -- 'Snapshots/*.png' |
     while IFS=$'\t' read -r status path new_path; do row "$status" "$path" "$new_path"; done)
 
 if [[ -z "$rows" ]]; then

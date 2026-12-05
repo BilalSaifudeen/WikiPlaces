@@ -1,6 +1,12 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ degrees %@, %@ degrees %@" : {
+      "comment" : "Coordinate as VoiceOver reads it, e.g. 52.3547 degrees north, 4.834 degrees east"
+    },
+    "%@° %@, %@° %@" : {
+      "comment" : "Coordinate, e.g. 52.3547° N, 4.8340° E"
+    },
     "%lld results" : {
       "localizations" : {
         "en" : {
@@ -47,16 +53,28 @@
     "Couldn’t search right now" : {
 
     },
+    "E" : {
+      "comment" : "East"
+    },
+    "east" : {
+
+    },
     "Loading places" : {
 
     },
     "Loading places…" : {
 
     },
+    "N" : {
+      "comment" : "North"
+    },
     "No places found for “%@”" : {
 
     },
     "No places yet" : {
+
+    },
+    "north" : {
 
     },
     "OK" : {
@@ -79,6 +97,9 @@
     },
     "Places" : {
 
+    },
+    "S" : {
+      "comment" : "South"
     },
     "Search" : {
 
@@ -104,6 +125,9 @@
     "Something went wrong while searching. Try again later." : {
 
     },
+    "south" : {
+
+    },
     "Tapping a place opens it in the Wikipedia app’s Places tab. Pull down to refresh." : {
 
     },
@@ -119,7 +143,13 @@
     "Try again" : {
 
     },
-    "Unnamed place" : {
+    "Unnamed location" : {
+
+    },
+    "W" : {
+      "comment" : "West"
+    },
+    "west" : {
 
     },
     "When the server returns places, they appear here." : {

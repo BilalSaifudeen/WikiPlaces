@@ -55,9 +55,12 @@ struct LocationsView: View {
                             // A button action is synchronous, so it starts a task for the async open.
                             Task { await viewModel.open(location) }
                         } label: {
-                            LocationRow(location: location)
+                            LocationRow(location: location, area: viewModel.areas[location.id])
                         }
                         .accessibilityHint("Opens the place in Wikipedia.")
+                        // Per row: starts when the row appears, cancelled when it scrolls away. `List` only builds
+                        // the rows on screen, so a long list doesn't send every lookup at once.
+                        .task { await viewModel.loadArea(for: location) }
                     }
                 } footer: {
                     Text("Tapping a place opens it in the Wikipedia app’s Places tab. Pull down to refresh.")
@@ -94,6 +97,7 @@ struct LocationsView: View {
             viewModel: LocationsViewModel(
                 service: PreviewLocationsService(),
                 wikipediaService: PreviewWikipediaService(),
+                areaService: PreviewPlaceAreaService(),
                 state: .loaded([
                     Location(name: "Amsterdam", coordinate: Coordinate(latitude: 52.3547, longitude: 4.8340)!),
                     Location(name: nil, coordinate: Coordinate(latitude: 40.4380, longitude: -3.7495)!),
@@ -109,6 +113,7 @@ struct LocationsView: View {
             viewModel: LocationsViewModel(
                 service: PreviewLocationsService(),
                 wikipediaService: PreviewWikipediaService(),
+                areaService: PreviewPlaceAreaService(),
                 state: .failed(message: "You’re offline. Check your internet connection and try again.")
             )
         )
@@ -123,4 +128,9 @@ private nonisolated struct PreviewLocationsService: LocationsService {
 /// Previews never leave the app; tapping a row shows the "not installed" alert.
 private struct PreviewWikipediaService: WikipediaService {
     func openPlaces(at coordinate: Coordinate) async -> Bool { false }
+}
+
+/// Previews never geocode; every row shows its coordinate.
+private nonisolated struct PreviewPlaceAreaService: PlaceAreaService {
+    func area(at coordinate: Coordinate) async -> PlaceArea? { nil }
 }

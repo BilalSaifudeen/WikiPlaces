@@ -10,6 +10,7 @@ struct AppRouterTests {
             dependencies: AppDependencies(
                 locationsService: locations,
                 wikipediaService: wikipedia,
+                placeAreaService: PlaceAreaServiceMock(),
                 makePlaceSearchService: { PlaceSearchServiceMock() }
             )
         )

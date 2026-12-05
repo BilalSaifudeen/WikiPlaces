@@ -5,6 +5,7 @@ import Foundation
 struct AppDependencies {
     let locationsService: any LocationsService
     let wikipediaService: any WikipediaService
+    let placeAreaService: any PlaceAreaService
     /// Place search keeps state per search (the query and its suggestions), so each search screen gets a new one.
     let makePlaceSearchService: () -> any PlaceSearchService
 
@@ -13,6 +14,7 @@ struct AppDependencies {
         return AppDependencies(
             locationsService: LiveLocationsService(client: client),
             wikipediaService: LiveWikipediaService(opener: ApplicationURLOpener()),
+            placeAreaService: GeocoderPlaceAreaService(),
             makePlaceSearchService: { MapKitPlaceSearchService() }
         )
     }

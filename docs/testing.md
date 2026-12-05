@@ -21,7 +21,14 @@ There are no UI or end-to-end tests.
   2. `accessibility3`: `accessibility3` Dynamic Type size
   3. `voiceover`: the accessibility snapshot (see below)
 - `default` and `accessibility3` show **light and dark mode side by side** in one image.
-- Exact match: no `precision` or `perceptualPrecision` tolerance.
+- Small tolerance, set once in `SnapshotPrecision`: `precision` 0.998 (up to 0.2% of pixels may
+  differ) and `perceptualPrecision` 0.98 (a pixel matches when the difference is invisible, ΔE ≤ 2).
+  - Why: CI renders on a virtual machine, local runs on Apple Silicon. Same Xcode, runtime and
+    device, but large text gets slightly different anti-aliased glyph edges: about 0.14% of
+    pixels at `accessibility3` and in `voiceover`. `default` matches exactly.
+  - What still fails: missing, moved or resized elements, colour and layout changes, clipped text.
+  - What can pass: a change of a few pixels, such as a one-letter typo. Text is checked by unit
+    tests and the `voiceover` labels, not by pixels alone.
 - One pinned simulator device and iOS version, shared by local runs and CI: `scripts/config.sh`.
 - Reference images are committed in `Snapshots/`, which mirrors the test folders:
   `WikiPlacesTests/App/AppViewTests.swift` → `Snapshots/App/AppViewTests/snapshots.default.png`.

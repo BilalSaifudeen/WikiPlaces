@@ -28,7 +28,7 @@ jobs:
       - name: Show Xcode and simulator
         run: |
           xcodebuild -version
-          # Runtime builds matter: snapshots compare exactly, so the iOS build must match local runs.
+          # Runtime builds matter: snapshots allow only a tiny tolerance, so the iOS build must match local runs.
           xcrun simctl list runtimes
           xcrun simctl list devices available | grep -E '^-- iOS 27.0|iPhone 17 \(' || true
 

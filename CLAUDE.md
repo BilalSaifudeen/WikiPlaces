@@ -12,6 +12,7 @@ SwiftUI app that lists interesting locations and opens them in a modified Wikipe
 WikiPlaces.xcodeproj   one app target (WikiPlaces) + one app-hosted test target (WikiPlacesTests)
 WikiPlaces/            app sources, grouped in folders (see docs/architecture.md)
 WikiPlacesTests/       tests, folders mirror WikiPlaces/
+Snapshots/             snapshot reference images, folders mirror WikiPlacesTests/
 docs/                  architecture, testing and concurrency rules
 scripts/               build, format, test, coverage and snapshot-table scripts; config.sh pins the simulator
 ```

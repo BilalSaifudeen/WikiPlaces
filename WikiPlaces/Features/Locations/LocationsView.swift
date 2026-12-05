@@ -22,6 +22,11 @@ struct LocationsView: View {
             } message: { message in
                 Text(message)
             }
+            .alert("Wikipedia isn’t installed", isPresented: $viewModel.isWikipediaUnavailable) {
+                Button("OK") {}
+            } message: {
+                Text("WikiPlaces opens places in the modified Wikipedia app. Install it and try again.")
+            }
     }
 
     private var content: some View {
@@ -43,7 +48,14 @@ struct LocationsView: View {
                 .accessibilityAddTraits(.updatesFrequently)
         case .loaded(let locations):
             List(locations) { location in
-                LocationRow(location: location)
+                // A button row: VoiceOver reads it as one button, and the hint says what happens.
+                Button {
+                    // A button action is synchronous, so it starts a task for the async open.
+                    Task { await viewModel.open(location) }
+                } label: {
+                    LocationRow(location: location)
+                }
+                .accessibilityHint("Opens the place in Wikipedia.")
             }
             // `.refreshable` runs the closure in a task SwiftUI owns and keeps the spinner until it returns.
             .refreshable { await viewModel.refresh() }
@@ -75,6 +87,7 @@ struct LocationsView: View {
         LocationsView(
             viewModel: LocationsViewModel(
                 service: PreviewLocationsService(),
+                wikipediaService: PreviewWikipediaService(),
                 state: .loaded([
                     Location(name: "Amsterdam", coordinate: Coordinate(latitude: 52.3547, longitude: 4.8340)!),
                     Location(name: nil, coordinate: Coordinate(latitude: 40.4380, longitude: -3.7495)!),
@@ -89,6 +102,7 @@ struct LocationsView: View {
         LocationsView(
             viewModel: LocationsViewModel(
                 service: PreviewLocationsService(),
+                wikipediaService: PreviewWikipediaService(),
                 state: .failed(message: "You’re offline. Check your internet connection and try again.")
             )
         )
@@ -98,4 +112,9 @@ struct LocationsView: View {
 /// Previews never touch the network.
 private nonisolated struct PreviewLocationsService: LocationsService {
     func locations() async throws(APIError) -> [Location] { [] }
+}
+
+/// Previews never leave the app; tapping a row shows the "not installed" alert.
+private struct PreviewWikipediaService: WikipediaService {
+    func openPlaces(at coordinate: Coordinate) async -> Bool { false }
 }

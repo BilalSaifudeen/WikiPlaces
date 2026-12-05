@@ -4,7 +4,9 @@ import Testing
 
 struct AppRouterTests {
     @Test func buildsTheLocationsScreenWithTheGivenService() async {
-        let router = AppRouter(dependencies: AppDependencies(locationsService: LocationsServiceMock(.success([]))))
+        let router = AppRouter(
+            dependencies: AppDependencies(
+                locationsService: LocationsServiceMock(.success([])), wikipediaService: WikipediaServiceMock()))
 
         await router.locationsViewModel.load()
 

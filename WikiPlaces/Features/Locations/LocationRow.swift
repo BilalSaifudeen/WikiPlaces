@@ -1,18 +1,33 @@
 import SwiftUI
 
-/// One location in the list: its name, or "Unnamed place" when the payload has none.
+/// One location in the list: its name, or "Unnamed place" when the payload has none, and an icon that says the row
+/// opens another app.
 struct LocationRow: View {
     let location: Location
 
     var body: some View {
+        HStack {
+            label
+            Spacer()
+            Image(systemName: "arrow.up.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Color(.tertiaryLabel))
+                // Decorative: the button's hint already says the row opens Wikipedia.
+                .accessibilityHidden(true)
+        }
+    }
+
+    private var label: some View {
         // `Label` gives VoiceOver only the title; the pin is decorative.
         Label {
             if let name = location.name {
+                // Explicit colours: in a button, `.primary`/`.secondary` are shades of the accent colour.
                 Text(name)
+                    .foregroundStyle(Color(.label))
             } else {
                 Text("Unnamed place")
                     .italic()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color(.secondaryLabel))
             }
         } icon: {
             Image(systemName: "mappin.circle.fill")

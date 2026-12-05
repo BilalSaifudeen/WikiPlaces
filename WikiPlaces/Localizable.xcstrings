@@ -7,12 +7,15 @@
     "Loading places…": {},
     "No places yet": {},
     "OK": {},
+    "Opens the place in Wikipedia.": {},
     "Places": {},
     "Something went wrong while loading places. Try again later.": {},
     "The places server couldn’t be reached. Try again in a moment.": {},
     "Try again": {},
     "Unnamed place": {},
     "When the server returns places, they appear here.": {},
+    "Wikipedia isn’t installed": {},
+    "WikiPlaces opens places in the modified Wikipedia app. Install it and try again.": {},
     "You’re offline. Check your internet connection and try again.": {}
   },
   "version": "1.0"

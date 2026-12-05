@@ -73,11 +73,13 @@ always visible to the user, with a retry where it makes sense.
 - Contract with the modified Wikipedia app: `wikipedia://places?lat=<latitude>&lon=<longitude>`
   - Decimal degrees with `.` as separator; `lat` in [-90, 90], `lon` in [-180, 180].
   - Missing or invalid values: Wikipedia opens the Places tab without centring. No name parameter.
-  - Using `canOpenURL` needs `wikipedia` in `LSApplicationQueriesSchemes`.
-- `WikipediaDeepLink` builds the URL from a `Location` (pure function, unit-tested).
+  - We write six decimals (about 11 cm) in every locale, never exponent notation.
+- `WikipediaDeepLink` builds the URL from a `Coordinate` (pure function, unit-tested).
 - `URLOpening` protocol wraps `UIApplication.open`; tests use a fake that records URLs.
-- `WikipediaService` combines both. The view model calls it; when opening fails (e.g. Wikipedia
-  isn't installed), the view model shows an error state.
+- `WikipediaService` combines both. The view model calls it when a row is tapped.
+- We don't ask `canOpenURL` first (that would need `LSApplicationQueriesSchemes` in a hand-written
+  Info.plist). `UIApplication.open` reports whether it opened an app; when it didn't (e.g.
+  Wikipedia isn't installed), the view model sets a flag and the view shows an alert.
 
 ## Custom place search
 

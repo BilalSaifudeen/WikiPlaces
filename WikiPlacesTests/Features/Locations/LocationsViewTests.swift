@@ -25,7 +25,9 @@ struct LocationsViewTests {
 
     private func screen(_ state: LocationsViewState) -> some View {
         NavigationStack {
-            LocationsView(viewModel: LocationsViewModel(service: LocationsServiceMock(.pending), state: state))
+            LocationsView(
+                viewModel: LocationsViewModel(
+                    service: LocationsServiceMock(.pending), wikipediaService: WikipediaServiceMock(), state: state))
         }
     }
 }

@@ -8,7 +8,8 @@ struct AppViewTests {
     @Test func opensOnTheLocationsList() {
         let router = AppRouter(
             dependencies: AppDependencies(
-                locationsService: LocationsServiceMock(.pending), wikipediaService: WikipediaServiceMock()))
+                locationsService: LocationsServiceMock(.pending), wikipediaService: WikipediaServiceMock(),
+                makePlaceSearchService: { PlaceSearchServiceMock() }))
 
         assertScreenSnapshots(of: AppView(router: router))
     }

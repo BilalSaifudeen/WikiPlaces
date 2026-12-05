@@ -8,6 +8,9 @@ import UIKit
 /// Keep in sync with the simulator pinned in `scripts/config.sh`.
 enum SnapshotDevice {
     static let size = CGSize(width: 402, height: 874)
+    /// iPad Pro 13-inch in landscape, the widest screen the app runs on. Rendered on the pinned iPhone simulator at
+    /// this size, which is enough for layouts that depend only on width (see `ReadableWidth`).
+    static let iPadLandscape = CGSize(width: 1376, height: 1032)
 }
 
 /// How closely a snapshot must match its reference: exactly.

@@ -14,7 +14,7 @@ View → ViewModel → Service → APIClient → URLSession
 - **ViewModel** (`@Observable`) owns the screen's state, calls services and maps results to view
   state.
 - **Service** contains app logic behind a protocol (e.g. `LocationsService`, `WikipediaService`,
-  `PlaceSearchService`).
+  `PlaceSearchService`, `PlaceAreaService`).
 - **APIClient** sends typed requests and decodes responses.
 - JSON is decoded into **DTOs** that mirror the payload, then mapped to **domain models**
   (`Location`). Only the mapping changes when the payload changes.
@@ -98,3 +98,21 @@ always visible to the user, with a retry where it makes sense.
 - Flow: select a suggestion, tap "Open in Wikipedia"; the sheet looks up the coordinates, opens
   Wikipedia and closes on success. Errors (not found, offline, Wikipedia missing) show an alert in
   the sheet and keep the selection. Editing the query clears the selection.
+
+## Place areas
+
+- Each row shows what Apple knows about its coordinate, through `PlaceAreaService`
+  (`GeocoderPlaceAreaService`, reverse geocoding with `CLGeocoder`). It returns a `PlaceArea`
+  model: landmark (e.g. "Rijksmuseum"), city and region (country, or ocean at sea).
+- Rows read "Landmark, City" when there is a landmark, otherwise "City, Country", or only the
+  country without a city (Apple abbreviates some regions, e.g. "MH"). A location without a name
+  takes the landmark as its title, in grey italics; without one it's "Unnamed location". When
+  nothing is found, the row shows the coordinate.
+- Each row looks up its own area from its `.task`, through the view model, which caches results
+  by location. Only visible rows ask, which respects Apple's geocoding rate limit. Refresh keeps
+  found areas and retries the others.
+- `CLGeocoder` is deprecated from iOS 26 in favour of `MKReverseGeocodingRequest`, which iOS 17
+  doesn't have. Switch when the minimum reaches iOS 26.
+- Like the MapKit search, the geocoder sits behind a lookup closure and a placemark protocol
+  (`AreaPlacemark`), so tests run the mapping offline.
+

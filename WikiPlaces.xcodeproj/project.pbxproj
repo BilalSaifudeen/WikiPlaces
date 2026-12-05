@@ -6,6 +6,11 @@
 	objectVersion = 90;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		2B328CE330C3547900B54EA1 /* AccessibilitySnapshot in Frameworks */ = {isa = PBXBuildFile; productRef = 2B328CE230C3547900B54EA1 /* AccessibilitySnapshot */; };
+		2B328CE630C3549600B54EA1 /* SnapshotTesting in Frameworks */ = {isa = PBXBuildFile; productRef = 2B328CE530C3549600B54EA1 /* SnapshotTesting */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		2B1FC47C30C34DD300485E21 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -43,6 +48,8 @@
 		2B1FC47530C34DD300485E21 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
+				2B328CE330C3547900B54EA1 /* AccessibilitySnapshot in Frameworks */,
+				2B328CE630C3549600B54EA1 /* SnapshotTesting in Frameworks */,
 			);
 		};
 /* End PBXFrameworksBuildPhase section */
@@ -104,6 +111,10 @@
 				2B1FC47930C34DD300485E21 /* WikiPlacesTests */,
 			);
 			name = WikiPlacesTests;
+			packageProductDependencies = (
+				2B328CE230C3547900B54EA1 /* AccessibilitySnapshot */,
+				2B328CE530C3549600B54EA1 /* SnapshotTesting */,
+			);
 			productName = WikiPlacesTests;
 			productReference = 2B1FC47830C34DD300485E21 /* WikiPlacesTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -136,6 +147,10 @@
 			);
 			mainGroup = 000000000000000000000001;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				2B328CE130C3547900B54EA1 /* XCRemoteSwiftPackageReference "AccessibilitySnapshot" */,
+				2B328CE430C3549600B54EA1 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */,
+			);
 			preferredProjectObjectVersion = 90;
 			productRefGroup = 000000000000000000000020 /* Products */;
 			projectDirPath = "";
@@ -464,6 +479,38 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		2B328CE130C3547900B54EA1 /* XCRemoteSwiftPackageReference "AccessibilitySnapshot" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/cashapp/AccessibilitySnapshot";
+			requirement = {
+				kind = exactVersion;
+				version = 0.13.1;
+			};
+		};
+		2B328CE430C3549600B54EA1 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/pointfreeco/swift-snapshot-testing";
+			requirement = {
+				kind = exactVersion;
+				version = 1.19.7;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		2B328CE230C3547900B54EA1 /* AccessibilitySnapshot */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 2B328CE130C3547900B54EA1 /* XCRemoteSwiftPackageReference "AccessibilitySnapshot" */;
+			productName = AccessibilitySnapshot;
+		};
+		2B328CE530C3549600B54EA1 /* SnapshotTesting */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 2B328CE430C3549600B54EA1 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */;
+			productName = SnapshotTesting;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 000000000000000000000000 /* Project object */;
 }

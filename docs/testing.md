@@ -57,9 +57,10 @@ There are no UI or end-to-end tests.
 
 - Minimum 90% line coverage of the app target (`WikiPlaces.app`; the test bundle is excluded).
 - `scripts/coverage.sh` enforces it locally and in CI.
-- Because tests are hosted by the app, every test run launches the app first: code that runs at
-  launch (e.g. the root view) counts as covered even without a test for it. Coverage is a floor,
-  not proof; behaviour must still be tested explicitly.
+- Tests are hosted by the app, so every test run launches it first. When it detects a test host
+  (`XCTestConfigurationFilePath`), `WikiPlacesApp` shows an empty view instead of the real screens:
+  no live dependencies, no network, and launch code doesn't count as covered without a test.
+- Coverage is a floor, not proof; behaviour must still be tested explicitly.
 
 ## CI
 

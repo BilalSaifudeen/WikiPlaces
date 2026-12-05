@@ -30,6 +30,9 @@ There are no UI or end-to-end tests.
 - A missing reference is recorded on the first run (and that run fails). To re-record changed ones:
   `TEST_RUNNER_SNAPSHOT_TESTING_RECORD=failed scripts/test.sh`.
 - When a snapshot changes on purpose, re-record it, check the new image, and say why in the PR.
+- CI runs with recording set to `never`, so a missing reference image fails the build. Failed
+  snapshots (reference, actual and difference) are uploaded as the `failed-snapshots` artifact of
+  the run.
 
 ## Accessibility tests
 
@@ -41,7 +44,13 @@ There are no UI or end-to-end tests.
 ## Coverage
 
 - Minimum 90% line coverage of the app target (`WikiPlaces.app`; the test bundle is excluded).
-- `scripts/coverage.sh` enforces it locally and (from phase 1) in CI.
+- `scripts/coverage.sh` enforces it locally and in CI.
 - Because tests are hosted by the app, every test run launches the app first: code that runs at
   launch (e.g. the root view) counts as covered even without a test for it. Coverage is a floor,
   not proof; behaviour must still be tested explicitly.
+
+## CI
+
+`.github/workflows/ci.yml` runs on every pull request to `main` and every push to `main`, on the
+`xcode-27` GitHub runner with Xcode 27.1 and the simulator from `scripts/config.sh`. It checks
+formatting, builds, runs all tests and enforces coverage, using the same scripts as local runs.

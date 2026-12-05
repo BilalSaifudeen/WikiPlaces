@@ -15,6 +15,7 @@ WikiPlacesTests/       tests, folders mirror WikiPlaces/
 Snapshots/             snapshot reference images, folders mirror WikiPlacesTests/
 docs/                  architecture, testing and concurrency rules
 scripts/               build, format, test, coverage and snapshot-table scripts; config.sh pins the simulator
+.github/workflows/     CI (GitHub Actions, xcode-27 runner)
 ```
 
 ## Rules

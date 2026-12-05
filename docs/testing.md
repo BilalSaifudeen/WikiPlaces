@@ -9,8 +9,13 @@ There are no UI or end-to-end tests.
 - Swift Testing only (`import Testing`, `@Test`, `#expect`, `#require`). No XCTest.
 - Every view model and service has unit tests, including error and cancellation paths.
 - Dependencies are replaced with hand-written mocks passed through `init`.
-- Networking is tested by stubbing at the `URLSession` level (`URLProtocol`), so the real client
-  code runs.
+- Networking is tested by stubbing at the `URLSession` level with `StubURLProtocol`
+  (`WikiPlacesTests/Support/`), so the real client code runs. Each stub gets its own host, so
+  tests can run in parallel.
+- Compare `URLError`s by `code`: `URLSession` adds `userInfo`, so equal codes aren't `==`.
+- Test data files (e.g. a copy of `locations.json`) live in a `Fixtures/` folder next to the tests
+  and are loaded with `Fixtures.data(_:)`. Xcode copies them into the test bundle.
+- Tests that wait on something async get a `.timeLimit` so a bug can't hang the run.
 
 ## Snapshot tests
 

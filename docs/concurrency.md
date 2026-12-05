@@ -27,3 +27,7 @@ Everything is on the main actor unless it opts out:
 - No `DispatchQueue`, no `@unchecked Sendable` and no `nonisolated(unsafe)` without a comment that
   explains why it is safe.
 - Tests are `async` Swift Testing functions; mocks are `Sendable`.
+- Test types are main-actor by default too. A test type used off the main actor (e.g. a
+  `Decodable` payload the client decodes) must be `nonisolated`, or its conformance is
+  main-actor-only and the compiler rejects it ("isolated conformance").
+- APIs throw typed errors where the caller handles every case: `throws(APIError)`.

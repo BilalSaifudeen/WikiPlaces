@@ -12,7 +12,7 @@ There are no UI or end-to-end tests.
 - Networking is tested by stubbing at the `URLSession` level (`URLProtocol`), so the real client
   code runs.
 
-## Snapshot tests (from phase 1)
+## Snapshot tests
 
 - pointfreeco/swift-snapshot-testing, through a shared `assertScreenSnapshots(of:)` helper in
   `WikiPlacesTests/Support/`.
@@ -23,10 +23,15 @@ There are no UI or end-to-end tests.
 - `default` and `accessibility3` show **light and dark mode side by side** in one image.
 - Exact match: no `precision` or `perceptualPrecision` tolerance.
 - One pinned simulator device and iOS version, shared by local runs and CI: `scripts/config.sh`.
-- Reference images are committed in `__Snapshots__` folders next to the tests.
+- Reference images are committed in `Snapshots/`, which mirrors the test folders:
+  `WikiPlacesTests/App/AppViewTests.swift` → `Snapshots/App/AppViewTests/snapshots.default.png`.
+  They can't live inside `WikiPlacesTests/`: that folder is synchronized with the test target, so
+  Xcode would copy the images into the test bundle, and same-named images would break the build.
+- A missing reference is recorded on the first run (and that run fails). To re-record changed ones:
+  `TEST_RUNNER_SNAPSHOT_TESTING_RECORD=failed scripts/test.sh`.
 - When a snapshot changes on purpose, re-record it, check the new image, and say why in the PR.
 
-## Accessibility tests (from phase 1)
+## Accessibility tests
 
 - cashapp/AccessibilitySnapshot, used as a snapshot strategy alongside the normal snapshots.
 - Every screen gets an accessibility snapshot (`voiceover`): it shows each VoiceOver element with

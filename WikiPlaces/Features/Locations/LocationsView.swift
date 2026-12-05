@@ -66,6 +66,7 @@ struct LocationsView: View {
                     Text("Tapping a place opens it in the Wikipedia app’s Places tab. Pull down to refresh.")
                 }
             }
+            .readableScrollContentWidth()
             // `.refreshable` runs the closure in a task SwiftUI owns and keeps the spinner until it returns.
             .refreshable { await viewModel.refresh() }
         case .empty:

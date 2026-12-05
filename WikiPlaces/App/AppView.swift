@@ -19,6 +19,8 @@ struct AppView: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)
+                    // Full width on iPhone; on iPad as wide as the list above it.
+                    .frame(maxWidth: ReadableWidth.maximum)
                     .padding()
                 }
         }
